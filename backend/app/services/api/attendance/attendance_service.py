@@ -1962,6 +1962,27 @@ def calculate_working_hours(
 
     return {    "total_hours": hours, "total_minutes": minutes }
 
+def get_today_attendance_service(
+    db: Session,
+    employee_id : int ,
+):
+    today_record = db.query(
+        Attendance
+    ).filter(
+        Attendance.employee_id == employee_id,
+        Attendance.date == date.today(),
+        Attendance.deleted_at == None,
+    ).first()
+    if not today_record:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee attendance record not found.",
+        )
+
+    return build_attendance_response(
+        attendance=today_record,
+        message="Employee attendance record found.",
+    )
 
 
 def get_attendance_history(
@@ -2102,3 +2123,5 @@ def get_attendance_history(
         "year": target_year,
         "data": data,
     }
+
+

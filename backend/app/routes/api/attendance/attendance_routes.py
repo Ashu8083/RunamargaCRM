@@ -13,6 +13,7 @@ from app.controllers.api.attendance.attendance_controller import (
     lunch_out_controller,
     punch_in_controller,
     punch_out_controller,
+    get_today_attendance_controller
 )
 from app.models.employees import Employee
 from app.schemas.api.attendance.attendance_schema import (
@@ -252,4 +253,19 @@ async def get_attendance_history(
         end_date=end_date,
         status=status,
         work_mode=work_mode,
+    )
+
+
+@router.get(
+    "/today",
+    response_model=AttendanceResponse,
+)
+async def get_today_attendance(
+    db: Session = Depends(get_db),
+    employee_id: int = Depends(get_current_api_employee),
+):
+
+    return await get_today_attendance_controller(
+        db=db,
+        employee_id=employee_id,
     )

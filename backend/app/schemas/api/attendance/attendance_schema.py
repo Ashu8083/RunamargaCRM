@@ -34,9 +34,9 @@ class AttendanceResponse(BaseModel):
     - Lunch In
     """
 
-    message: str
+    message: str | None = None
 
-    attendance_id: int
+    # attendance_id: int
 
     employee_id: int
 

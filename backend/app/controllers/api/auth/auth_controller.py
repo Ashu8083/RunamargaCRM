@@ -1,6 +1,7 @@
 # backend/app/controllers/api/auth/auth_controller.py
 
 from fastapi import UploadFile, logger
+from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.schemas.api.auth.auth_schema import (
@@ -314,7 +315,6 @@ async def face_login_controller(
     # --------------------------------------------------------------------
 
     image_bytes = await image.read()
-
     if not image_bytes:
         logger.info("Face image is required.")
         raise ValueError(
@@ -384,6 +384,8 @@ async def face_login_controller(
         face_similarity=result.get(
             "face_similarity"
         ),
+
+        # time = datetime.now()
         # work_mode=result.get(
         #     "work_mode"
         # ),

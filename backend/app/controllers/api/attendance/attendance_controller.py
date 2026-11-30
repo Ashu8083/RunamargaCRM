@@ -12,6 +12,7 @@ from app.schemas.api.attendance.attendance_schema import (
 )
 from app.services.api.attendance.attendance_service import (
     get_attendance_history,
+    get_today_attendance_service,
     punch_in,
     punch_out,
     lunch_out,
@@ -209,3 +210,16 @@ async def get_attendance_history_controller(
     )
 
     return AttendanceHistoryPaginationResponse(**result)
+
+async def get_today_attendance_controller(
+        db: Session,
+        employee_id: int,
+
+):
+
+    result = get_today_attendance_service(
+        db=db,
+        employee_id=employee_id,
+    )
+
+    return AttendanceResponse(**result)
