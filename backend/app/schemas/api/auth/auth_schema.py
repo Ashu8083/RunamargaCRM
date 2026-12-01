@@ -1,4 +1,5 @@
 # backend/app/schemas/api/auth/auth_schema.py
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -147,6 +148,8 @@ class FaceLoginResponse(BaseModel):
     office_longitude: float | None = 77.512945
 
     office_radius_meters: float | None = 50
+
+    time : datetime | None = datetime.now()
 
 
 # ========================================================================

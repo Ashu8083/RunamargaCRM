@@ -1472,6 +1472,8 @@ async def punch_out(
         employee
     )
 
+
+
     # ------------------------------------------------------------
     # 2. Validate GPS location (required for Work From Office)
     # ------------------------------------------------------------
@@ -1557,6 +1559,19 @@ async def punch_out(
         raise HTTPException(
             status_code=409,
             detail="Employee has already punched out today.",
+        )
+
+
+
+    time_need_work = calculate_working_hours(
+        check_in=attendance.check_in,
+        check_out=datetime.now(),
+    )
+
+    if time_need_work["total_hours"] < 4:
+        raise HTTPException(
+            status_code=400,
+            detail="Your punch-out is on vacation until you complete 4 hours! 😂",
         )
 
     # ------------------------------------------------------------
@@ -1825,12 +1840,12 @@ def lunch_in(
     # 4. Require lunch out first
     # ------------------------------------------------------------
 
-    if attendance.lunch_out is None:
-
-        raise HTTPException(
-            status_code=400,
-            detail="Employee must mark lunch out before lunch in.",
-        )
+    # if attendance.lunch_out is not None:
+    #
+    #     raise HTTPException(
+    #         status_code=400,
+    #         detail="Employee must mark lunch out before lunch in.",
+    #     )
 
     # ------------------------------------------------------------
     # 5. Cannot lunch in after punch out
@@ -1921,7 +1936,7 @@ def calculate_working_hours(
     check_out: datetime | None,
     lunch_out: datetime | None = None,
     lunch_in: datetime | None = None,
-) -> str | None:
+) -> dict | None:
     """
     Calculate working hours formatted as 'Xh Ym'.
     Deducts lunch break if both lunch_out and lunch_in are present.
@@ -1930,7 +1945,8 @@ def calculate_working_hours(
         return None
 
     if check_out <= check_in:
-        return "0h 0m"
+        return {
+            "time" :"0h 0m"}
 
     gross_duration = check_out - check_in
     lunch_duration = timedelta(0)
@@ -1944,7 +1960,29 @@ def calculate_working_hours(
     hours = total_seconds // 3600
     minutes = (total_seconds % 3600) // 60
 
-    return f"{hours}h {minutes}m"
+    return {    "total_hours": hours, "total_minutes": minutes }
+
+def get_today_attendance_service(
+    db: Session,
+    employee_id : int ,
+):
+    today_record = db.query(
+        Attendance
+    ).filter(
+        Attendance.employee_id == employee_id,
+        Attendance.date == date.today(),
+        Attendance.deleted_at == None,
+    ).first()
+    if not today_record:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee attendance record not found.",
+        )
+
+    return build_attendance_response(
+        attendance=today_record,
+        message="Employee attendance record found.",
+    )
 
 
 def get_attendance_history(
@@ -2085,3 +2123,5 @@ def get_attendance_history(
         "year": target_year,
         "data": data,
     }
+
+
