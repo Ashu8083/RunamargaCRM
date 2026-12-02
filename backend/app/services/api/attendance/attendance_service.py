@@ -1568,7 +1568,7 @@ async def punch_out(
         check_out=datetime.now(),
     )
 
-    if time_need_work["total_hours"] < 4:
+    if time_need_work["total_hours"] < 1:
         raise HTTPException(
             status_code=400,
             detail="Your punch-out is on vacation until you complete 4 hours! 😂",
