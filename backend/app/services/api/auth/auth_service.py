@@ -89,7 +89,7 @@ UPLOAD_DIRECTORY = (
 
 def find_employee_by_code(
     db: Session,
-    employee_code: str,
+    employee_code: int,
 ) -> Employee | None:
     """
     Find employee using the current employee identification field.
@@ -101,7 +101,7 @@ def find_employee_by_code(
     return (
         db.query(Employee)
         .filter(
-            Employee.employee_code == employee_code,
+            Employee.id == employee_code,
             Employee.deleted_at.is_(None),
         )
         .first()
@@ -323,7 +323,7 @@ def validate_and_extract_face(
 
 def identify_employee(
     db: Session,
-    employee_code: str,
+    employee_code: int,
     ip_address: str | None = None,
     device_id: str | None = None,
     device_type: str | None = None,
@@ -379,7 +379,7 @@ def identify_employee(
 
         return {
             "employee_id": employee.id,
-            "employee_code": employee_code,
+            "employee_code": str(employee_code),
             "employee_name": employee.name,
             "face_profile_exists": True,
             "next_step": "FACE_LOGIN",

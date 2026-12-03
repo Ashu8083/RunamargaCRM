@@ -54,7 +54,7 @@ def validate_employee_for_login(employee: Employee) -> None:
     if employee.deactivate:
         raise ValueError("Account is deactivated")
 
-    if employee.status != "active":
+    if employee.status == "inactive":
         raise ValueError("Account is inactive")
 
 

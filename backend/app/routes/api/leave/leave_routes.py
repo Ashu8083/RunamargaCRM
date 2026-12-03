@@ -33,7 +33,7 @@ router = APIRouter(
     description=(
         "Submit a leave request for the authenticated employee.\n\n"
         "- `employee_id` is extracted from the JWT token automatically.\n"
-        "- `leave_type`: `Full Day Leave`, `Half Day Leave`, or `WFH`.\n"
+        "- `leave_type`: `Full Day Leave`, `Half Day Leave`, `WFH`, or `Early_Leave`.\n"
         "- `from_date` must not be after `to_date`."
     ),
 )

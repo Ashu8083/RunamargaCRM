@@ -16,12 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class EmployeeIdentifyRequest(BaseModel):
 
-    employee_code: str = Field(
-        ...,
-        min_length=1,
-        max_length=255,
-        description="Employee identification code.",
-    )
+    employee_code:  int
 
 
 # ========================================================================
@@ -56,7 +51,7 @@ class EmployeeIdentifyResponse(BaseModel):
 
     employee_id: int
 
-    employee_code: str
+    employee_code: str | None = None
 
     employee_name: str
 

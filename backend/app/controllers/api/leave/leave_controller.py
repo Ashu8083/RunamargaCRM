@@ -2,7 +2,6 @@
 
 from sqlalchemy.orm import Session
 
-from app.models.employees import Employee
 from app.schemas.api.leave.leave_schema import (
     ApplyLeaveRequest,
     ApplyLeaveResponse,

@@ -89,7 +89,7 @@ def identify_employee_controller(
 
     return EmployeeIdentifyResponse(
         employee_id=result["employee_id"],
-        employee_code=result["employee_code"],
+        # employee_code=result["employee_code"],
         employee_name=result["employee_name"],
         face_profile_exists=result["face_profile_exists"],
         next_step=result["next_step"],

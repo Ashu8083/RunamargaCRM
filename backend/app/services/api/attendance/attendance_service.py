@@ -14,9 +14,11 @@ from sqlalchemy.orm import Session
 
 from app.config.settings import settings
 from app.core.log_config import logger
+from app.models import EmployeeDetails, employee_details
 from app.models.attendance import Attendance
 from app.models.employee_face_profiles import EmployeeFaceProfile
 from app.models.employees import Employee
+from app.models.leave_managements import LeaveManagement
 
 from app.services.face.face_embedding import generate_embedding
 from app.services.face.face_recognition import verify_face
@@ -1465,12 +1467,18 @@ async def punch_out(
     # 1. Validate employee
     # ------------------------------------------------------------
 
-    employee  = db.query(Employee).filter(
-        employee_id == Employee.id
-    ).first()
-    validate_employee_for_attendance(
-        employee
-    )
+    employee  = (db.query(Employee).
+                 filter(employee_id == Employee.id).first())
+
+    employee_shift = db.query(EmployeeDetails.shift_type).filter(Employee.id == employee_id).scalar()
+
+    if employee_shift is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee Shift not found.",
+        )
+
+    validate_employee_for_attendance(employee)
 
 
 
@@ -1563,16 +1571,40 @@ async def punch_out(
 
 
 
+    shift = {
+        "morning" : 7 ,
+        "noon"    : 8 ,
+        "flex"   : 0,
+        "6h"    :6
+    }
+    shift_hours = shift[employee_shift]
+
+
+
     time_need_work = calculate_working_hours(
         check_in=attendance.check_in,
         check_out=datetime.now(),
     )
 
-    if time_need_work["total_hours"] < 1:
-        raise HTTPException(
-            status_code=400,
-            detail="Your punch-out is on vacation until you complete 4 hours! 😂",
+    if time_need_work.get("total_hours", 0) < shift_hours :
+        today = date.today()
+        approved_early_leave = (
+            db.query(LeaveManagement)
+            .filter(
+                LeaveManagement.applied_by == employee.id,
+                LeaveManagement.leave_type == "Early_Leave",
+                LeaveManagement.status == "Approved",
+                LeaveManagement.from_date <= today,
+                LeaveManagement.to_date >= today,
+            )
+            .first()
         )
+
+        if not approved_early_leave:
+            raise HTTPException(
+                status_code=400,
+                detail="8 hours work still not complete ",
+            )
 
     # ------------------------------------------------------------
     # 6. Verify face
@@ -1960,7 +1992,8 @@ def calculate_working_hours(
     hours = total_seconds // 3600
     minutes = (total_seconds % 3600) // 60
 
-    return {    "total_hours": hours, "total_minutes": minutes }
+    return {    "total_hours": hours,
+                "total_minutes": minutes }
 
 def get_today_attendance_service(
     db: Session,
