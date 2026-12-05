@@ -14,8 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.config.settings import settings
 from app.core.log_config import logger
-from app.models import EmployeeDetails, employee_details
 from app.models.attendance import Attendance
+from app.models.employee_details import EmployeeDetails
 from app.models.employee_face_profiles import EmployeeFaceProfile
 from app.models.employees import Employee
 from app.models.leave_managements import LeaveManagement
@@ -1467,18 +1467,25 @@ async def punch_out(
     # 1. Validate employee
     # ------------------------------------------------------------
 
-    employee  = (db.query(Employee).
-                 filter(employee_id == Employee.id).first())
+    employee = (
+        db.query(Employee)
+        .filter(Employee.id == employee_id)
+        .first()
+    )
 
-    employee_shift = db.query(EmployeeDetails.shift_type).filter(Employee.id == employee_id).scalar()
+    validate_employee_for_attendance(employee)
 
-    if employee_shift is None:
+    employee_shift = (
+        db.query(EmployeeDetails.shift_type)
+        .filter(EmployeeDetails.employee_id == employee_id)
+        .scalar()
+    )
+
+    if not employee_shift or not str(employee_shift).strip():
         raise HTTPException(
             status_code=404,
             detail="Employee Shift not found.",
         )
-
-    validate_employee_for_attendance(employee)
 
 
 
@@ -1572,21 +1579,20 @@ async def punch_out(
 
 
     shift = {
-        "morning" : 7 ,
-        "noon"    : 8 ,
-        "flex"   : 0,
-        "6h"    :6
+        "morning": 7,
+        "noon": 8,
+        "flex": 0,
+        "6h": 6,
     }
-    shift_hours = shift[employee_shift]
-
-
+    normalized_shift = str(employee_shift).strip().lower()
+    shift_hours = shift.get(normalized_shift, 8)
 
     time_need_work = calculate_working_hours(
         check_in=attendance.check_in,
         check_out=datetime.now(),
     )
 
-    if time_need_work.get("total_hours", 0) < shift_hours :
+    if time_need_work.get("total_hours", 0) < shift_hours:
         today = date.today()
         approved_early_leave = (
             db.query(LeaveManagement)
@@ -1603,7 +1609,7 @@ async def punch_out(
         if not approved_early_leave:
             raise HTTPException(
                 status_code=400,
-                detail="8 hours work still not complete ",
+                detail=f"{shift_hours} hours work still not complete",
             )
 
     # ------------------------------------------------------------

@@ -301,7 +301,7 @@ async def face_enrollment_controller(
 
 async def face_login_controller(
     db: Session,
-    employee_id: int,
+    employee_code: str,
     image: UploadFile,
     device_id: str | None = None,
     device_type: str | None = None,
@@ -328,7 +328,7 @@ async def face_login_controller(
 
     result = face_login(
         db=db,
-        employee_id=employee_id,
+        employee_code=employee_code,
         image_bytes=image_bytes,
         device_id=device_id,
         device_type=device_type,

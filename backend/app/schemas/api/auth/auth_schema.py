@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class EmployeeIdentifyRequest(BaseModel):
 
-    employee_code:  int
+    employee_code:  str
 
 
 # ========================================================================
