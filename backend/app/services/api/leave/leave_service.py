@@ -11,9 +11,9 @@ from app.models.leave_managements import LeaveManagement
 
 def apply_leave(
     db: Session,
-    employee_id: id,
-    from_date: date,
-    to_date: date,
+    employee_id: int,
+    from_date: date | None,
+    to_date: date | None,
     leave_type: str,
     reason: str,
 ) -> dict:
@@ -23,7 +23,10 @@ def apply_leave(
     """
     employee = db.query(Employee).filter(Employee.id == employee_id).first()
 
-    if to_date < from_date:
+    effective_from = from_date or date.today()
+    effective_to = to_date or effective_from
+
+    if effective_to < effective_from:
         raise HTTPException(
             status_code=422,
             detail="to_date cannot be before from_date.",
@@ -36,7 +39,7 @@ def apply_leave(
             detail="Reason cannot be empty.",
         )
 
-    allowed_types = {"Full Day Leave", "Half Day Leave", "WFH"}
+    allowed_types = {"Full Day Leave", "Half Day Leave", "WFH", "Early_Leave"}
     if leave_type not in allowed_types:
         raise HTTPException(
             status_code=422,
@@ -45,8 +48,8 @@ def apply_leave(
 
     leave = LeaveManagement(
         applied_by=employee_id,
-        from_date=from_date,
-        to_date=to_date,
+        from_date=effective_from,
+        to_date=effective_to,
         leave_type=leave_type,
         reason=reason,
         status="Pending",
@@ -94,10 +97,9 @@ def get_my_leaves(
     """
     employee_name = db.query(Employee.name).filter(Employee.id == employee_id).scalar()
 
-
     query = (
         db.query(LeaveManagement)
-        .filter(LeaveManagement.applied_by ==employee_id)
+        .filter(LeaveManagement.applied_by == employee_id)
     )
 
     if status:

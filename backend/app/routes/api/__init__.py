@@ -9,6 +9,8 @@ from app.routes.api.call_log_api import router as call_log_router
 from app.routes.api.profile_api_routes import router as profile_api_router
 # Leave routes (Android)
 from app.routes.api.leave.leave_routes import router as leave_router
+# Holiday routes (Android)
+from app.routes.api.holiday.holiday_routes import router as holiday_router
 
 router = APIRouter()
 
@@ -21,3 +23,5 @@ router.include_router(call_log_router)
 router.include_router(profile_api_router)
 # Leave routes
 router.include_router(leave_router)
+# Holiday routes
+router.include_router(holiday_router)

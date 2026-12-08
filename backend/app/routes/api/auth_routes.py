@@ -152,7 +152,7 @@ def identify_employee(
             status_code=401,
             detail={
                 "code": "IDENTIFY_FAILED",
-                "message": str(exc),
+                "message" :str(exc),
             },
         )
 
@@ -371,7 +371,7 @@ async def face_login(
     # Employee ID
     # --------------------------------------------------------------------
 
-    employee_id: int = Form(...),
+    employee_code: str = Form(...),
 
     # --------------------------------------------------------------------
     # Incoming face image
@@ -411,7 +411,7 @@ async def face_login(
 
         return await face_login_controller(
             db=db,
-            employee_id=employee_id,
+            employee_code=employee_code,
             image=image,
             device_id=device_id,
             device_type=device_type,

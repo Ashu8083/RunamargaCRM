@@ -9,6 +9,8 @@ import cv2
 import numpy as np
 
 from sqlalchemy.orm import Session
+from starlette import status
+from starlette.exceptions import HTTPException
 
 from app.models import phone_numbers, PhoneNumber, EmployeeContext, Context
 from app.models.employees import Employee
@@ -121,7 +123,7 @@ def validate_employee_for_api_login(
     """
 
     if not employee:
-
+        logger.error("Employee  not found at validate_employee_for_api_login")
         raise ValueError(
             "Employee not found"
         )
@@ -379,7 +381,7 @@ def identify_employee(
 
         return {
             "employee_id": employee.id,
-            "employee_code": employee_code,
+            "employee_code": str(employee_code),
             "employee_name": employee.name,
             "face_profile_exists": True,
             "next_step": "FACE_LOGIN",
@@ -1491,7 +1493,7 @@ def save_refresh_token(
 
 def face_login(
     db: Session,
-    employee_id: int,
+    employee_code: str,
     image_bytes: bytes,
     device_id: str | None = None,
     device_type: str | None = None,
@@ -1520,12 +1522,17 @@ def face_login(
     employee = (
         db.query(Employee)
         .filter(
-            Employee.id == employee_id,
+            Employee.employee_code == employee_code,
             Employee.deleted_at.is_(None),
         )
         .first()
     )
-
+    if not employee:
+        logger.info(f"Employee record not found for {employee_code}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Employee not found",
+        )
     # --------------------------------------------------------------------
     # Resolve employee contexts (default and all active contexts)
     # --------------------------------------------------------------------
@@ -1536,7 +1543,7 @@ def face_login(
             EmployeeContext.context_id == Context.id,
         )
         .filter(
-            EmployeeContext.employee_id == employee_id,
+            EmployeeContext.employee_id == employee.id,
             EmployeeContext.is_active.is_(True),
             EmployeeContext.deleted_at.is_(None),
             Context.is_active.is_(True),
@@ -1567,22 +1574,19 @@ def face_login(
     employee = validate_employee_for_api_login(
         employee
     )
-
     # --------------------------------------------------------------------
     # Decode image
     # --------------------------------------------------------------------
-
     image = decode_image(
         image_bytes
     )
-
     # --------------------------------------------------------------------
     # Authenticate face
     # --------------------------------------------------------------------
 
     face_result = authenticate_employee_face(
         db=db,
-        employee_id=employee_id,
+        employee_id=employee.id,
         image=image,
     )
 
@@ -1591,7 +1595,7 @@ def face_login(
     # --------------------------------------------------------------------
 
     access_token = create_access_token(
-        employee_id=employee_id
+        employee_id=employee.id,
     )
 
     # --------------------------------------------------------------------
@@ -1599,7 +1603,7 @@ def face_login(
     # --------------------------------------------------------------------
 
     refresh_token = create_refresh_token(
-        employee_id=employee_id
+        employee_id=employee.id
     )
 
     # --------------------------------------------------------------------
@@ -1608,7 +1612,7 @@ def face_login(
 
     save_refresh_token(
         db=db,
-        employee_id=employee_id,
+        employee_id=employee.id,
         refresh_token=refresh_token,
         ip_address=ip_address,
         device_id=device_id,
@@ -1635,7 +1639,7 @@ def face_login(
         "employee_context_id": employee_context_id,
         "context_name": context_name,
         "contexts": contexts_list,
-        "employee_code": employee.email,
+        "employee_code": employee.employee_code,
         "employee_name": employee.name,
         "access_token": access_token,
         "refresh_token": refresh_token,

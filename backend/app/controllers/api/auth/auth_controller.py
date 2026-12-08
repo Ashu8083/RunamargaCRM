@@ -89,7 +89,7 @@ def identify_employee_controller(
 
     return EmployeeIdentifyResponse(
         employee_id=result["employee_id"],
-        employee_code=result["employee_code"],
+        # employee_code=result["employee_code"],
         employee_name=result["employee_name"],
         face_profile_exists=result["face_profile_exists"],
         next_step=result["next_step"],
@@ -301,7 +301,7 @@ async def face_enrollment_controller(
 
 async def face_login_controller(
     db: Session,
-    employee_id: int,
+    employee_code: str,
     image: UploadFile,
     device_id: str | None = None,
     device_type: str | None = None,
@@ -328,7 +328,7 @@ async def face_login_controller(
 
     result = face_login(
         db=db,
-        employee_id=employee_id,
+        employee_code=employee_code,
         image_bytes=image_bytes,
         device_id=device_id,
         device_type=device_type,
