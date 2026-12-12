@@ -1353,9 +1353,7 @@ async def punch_in(
     logger.info(f"Employee punch in time {now}")
 
     try:
-
         if attendance is None:
-
             attendance = Attendance(
                 employee_id=employee.id,
                 date=date.today(),
@@ -1368,46 +1366,36 @@ async def punch_in(
                 ),
                 check_in_image=saved_image_path,
             )
-
             db.add(attendance)
 
         else:
-
             attendance.check_in = now
-
             attendance.check_in_latitude = (
                 latitude
             )
-
             attendance.check_in_longitude = (
                 longitude
             )
-
             attendance.check_in_confidence = (
                 face_similarity
             )
-
             attendance.is_wfh = (
                 employee.status == "WFH"
             )
-
             attendance.check_in_image = (
                 saved_image_path
             )
-
         db.commit()
-
         db.refresh(
             attendance
         )
 
-    except IntegrityError:
-
+    except IntegrityError as e:
         db.rollback()
-
         delete_attendance_image(
             saved_image_path
         )
+        logger.error( f"error {e}"  )
 
         raise HTTPException(
             status_code=409,
