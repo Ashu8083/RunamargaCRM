@@ -71,14 +71,14 @@ FACE_CAPTURE_TYPES = (
 #
 # backend/app/services/api/auth/auth_service.py
 #
-# parents[2] = backend/app
+# parents[3] = backend/app
 #
 # Therefore:
 #
 # backend/app/static/uploads/face_enrollment/
 #
 UPLOAD_DIRECTORY = (
-    Path(__file__).resolve().parents[2]
+    Path(__file__).resolve().parents[3]
     / "static"
     / "uploads"
     / "face_enrollment"
