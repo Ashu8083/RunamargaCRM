@@ -80,6 +80,7 @@ from .banker_directory_routes import router as banker_directory_router
 from .employee_routes import router as employee_router
 from .employee_management.attendance_routes import router as employement_management_attendance_router
 from .leave_management_routes import router as leave_management_router
+from .logout_permission_routes import router as logout_permission_router
 # Face Enrollment
 from .employee_management.attendance_routes import router as attendance_router
 from .holiday_routes import router as holiday_router
@@ -239,6 +240,7 @@ router.include_router(banker_directory_router)
 router.include_router(employee_router)
 router.include_router(employement_management_attendance_router)
 router.include_router(leave_management_router)
+router.include_router(logout_permission_router)
 router.include_router(holiday_router)
 
 # ============================================================================

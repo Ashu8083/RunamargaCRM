@@ -296,6 +296,19 @@ PERMISSIONS = [
         "Allows viewing or managing leave status according to the application workflow.",
     ),
 
+    # Logout Permission
+
+    (
+        "Logout Permission View",
+        "logout-permission:view",
+        "Allows viewing employee logout permission requests on the website.",
+    ),
+    (
+        "Logout Permission Update",
+        "logout-permission:update",
+        "Allows approving or rejecting employee logout permission requests on the website.",
+    ),
+
     # Face Enrollment
 
     (
