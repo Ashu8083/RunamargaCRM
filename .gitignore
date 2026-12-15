@@ -1,4 +1,4 @@
-∆w4hrå4åw4nawbawranQAneARNM YRYH# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 .idea/
 __pycache__/
@@ -48,3 +48,5 @@ admin-react/public/websiteimages/
 
 # Uploaded attendance images
 backend/app/static/uploads/
+Dockerfile
+docker-compose.yml
