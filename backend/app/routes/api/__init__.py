@@ -11,6 +11,10 @@ from app.routes.api.profile_api_routes import router as profile_api_router
 from app.routes.api.leave.leave_routes import router as leave_router
 # Holiday routes (Android)
 from app.routes.api.holiday.holiday_routes import router as holiday_router
+# Logout permission routes (Android)
+from app.routes.api.logout_permission.logout_permission_routes import (
+    router as logout_permission_router,
+)
 
 router = APIRouter()
 
@@ -25,3 +29,5 @@ router.include_router(profile_api_router)
 router.include_router(leave_router)
 # Holiday routes
 router.include_router(holiday_router)
+# Logout permission routes
+router.include_router(logout_permission_router)

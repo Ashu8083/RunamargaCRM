@@ -18,6 +18,7 @@ from app.models.attendance import Attendance
 from app.core.log_config import logger
 from app.models.employee_face_profiles import EmployeeFaceProfile
 from app.models.auth_tokens import AuthToken
+from app.models.logout_permission_requests import LogoutPermissionRequest
 
 from app.core.api_security import (
     hash_token,
@@ -71,14 +72,14 @@ FACE_CAPTURE_TYPES = (
 #
 # backend/app/services/api/auth/auth_service.py
 #
-# parents[2] = backend/app
+# parents[3] = backend/app
 #
 # Therefore:
 #
 # backend/app/static/uploads/face_enrollment/
 #
 UPLOAD_DIRECTORY = (
-    Path(__file__).resolve().parents[2]
+    Path(__file__).resolve().parents[3]
     / "static"
     / "uploads"
     / "face_enrollment"
@@ -2074,6 +2075,19 @@ def logout_employee(
 
     if revoked_count == 0:
         raise ValueError("No active session found or token has already been revoked")
+
+    # Expire any unconsumed logout permission requests so the next login requires a fresh approval
+    (
+        db.query(LogoutPermissionRequest)
+        .filter(
+            LogoutPermissionRequest.requested_by == employee_id,
+            LogoutPermissionRequest.consumed_at.is_(None),
+        )
+        .update(
+            {LogoutPermissionRequest.consumed_at: now},
+            synchronize_session=False,
+        )
+    )
 
     db.commit()
 
